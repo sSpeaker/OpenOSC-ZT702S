@@ -1,0 +1,18 @@
+# Build the current branch's ZT-702S firmware exactly as the release workflow does,
+# and upload the .ZTK as an artifact. For testing fork branches on real CI.
+name: build-branch
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          python -m pip install platformio==6.1.19
+          pio run -e zt702s_firmware
+          sha256sum build/zt702s/702S-OPENOSC.ZTK
+      - uses: actions/upload-artifact@v7
+        with:
+          name: 702S-OPENOSC-${{ github.ref_name }}
+          path: build/zt702s/702S-OPENOSC.ZTK
