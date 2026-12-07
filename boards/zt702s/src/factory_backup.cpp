@@ -73,7 +73,7 @@ bool commit(const Region &region) {
 bool describe() {
     FIL file{};
     if (f_open(&file, Metadata, FA_WRITE | FA_CREATE_ALWAYS) != FR_OK) return false;
-    char line[160];
+    char line[320];
     const auto *uid = reinterpret_cast<const volatile uint32_t *>(0x1ffff7e8); // The chip's 96-bit UID.
     int length = std::snprintf(line, sizeof line,
                                "ZT-702S factory flash backup, made by OpenOSC at its first start.\r\n"
@@ -115,7 +115,7 @@ bool backupFactoryData(Filesystem &fs) {
         changed = changed || saved;
     }
     FILINFO info{};
-    if (changed || (complete && f_stat(Metadata, &info) != FR_OK)) complete = describe() && complete;
+    if (changed || (complete && (f_stat(Metadata, &info) != FR_OK || !info.fsize))) complete = describe() && complete;
     return complete;
 }
 } // namespace openosc::zt702s
